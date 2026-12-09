@@ -1,0 +1,21 @@
+on: push
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Hello, world!" > hello.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello
+          path: hello.txt
+
+  report:
+    runs-on: ubuntu-latest
+    needs: hello
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hello
+      - run: cat hello.txt
