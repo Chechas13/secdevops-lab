@@ -1,51 +1,59 @@
-# TASKS.md: Juice Shop Secure Pipeline
+# TASKS.md: Juice Shop Secure Pipeline (LES2026, Tutorial 10)
 
 > Team: **André Cardoso** (`Chechas13`), **Francisco Loureiro** (`FranciscoPLoureiro`), **Gonçalo Borges** (`goncaloborgess`).
-> Written on **Thursday 2026-12-10** by Francisco (with Claude). Progress goes in [STATUS.md](STATUS.md).
-> **No assignment brief is in this repo.** The scope below comes from the mitigations in our threat model
-> ([ThreatDragonModels/juice-shop-secure-pipeline.json](../ThreatDragonModels/juice-shop-secure-pipeline.json)).
-> If the brief asks for something that is not here, add a task, give it an owner and say so in STATUS.md.
+> Rewritten on **Thursday 2026-12-10** by Francisco (with Claude), after reading the brief
+> *Tutorial 10 – DevSecOps Pipeline, Exercise 1 – Plan and Protect*. Progress goes in [STATUS.md](STATUS.md).
+> **Exercise 1** (now) = threat model + protect the developer workstation + first workflow.
+> **Exercise 2** (next week) = automate security scanning. Its tasks below are a guess until its brief is out.
 
 ---
 
 ## Rules
 
-- **One workflow file per track**, so we never edit the same file at the same time:
-  `secrets.yml` (André), `sast.yml` and `sca.yml` (Francisco), `container.yml` and `dast.yml` (Gonçalo).
-- Every action is **pinned to a full commit SHA** with the version in a comment
-  (`uses: actions/checkout@<sha> # v4.2.2`), and every workflow starts with `permissions: contents: read`
-  and adds only what it needs (convention set by S2).
-- Scanners **report first, block later**: a new scan job starts with the gate off (it uploads the report),
-  and the gate is turned on in S11 once the findings are triaged.
-- Work on a branch and open a PR to `master`; update [STATUS.md](STATUS.md) in the same PR.
-- Reports go to the run as artifacts and, where the tool supports SARIF, to the Security tab.
+- Every written answer goes in its **own file** in [exercise-1/](exercise-1/), so nobody edits the same file at the same time.
+  André assembles them into `exercise-1/README.md` (E1-10).
+- Screenshots go in `exercise-1/img/` with the task ID in the name (`E1-06-gitleaks-blocked.png`).
+- Never commit `threat-dragon/config.env` or a real secret. The fake secret of E1-06 is never committed.
+- Update [STATUS.md](STATUS.md) in the same commit as your work.
 
-## Tasks
+## Exercise 1: Plan and Protect
 
-Est. is a rough effort in hours.
-
-| ID | Task | Owner | Est. | Depends on | Done when |
+| ID | Brief | Task | Owner | File | State |
 |---|---|---|---|---|---|
-| S0 | Fork, remove upstream workflows, `docker-compose.yml` on 127.0.0.1, Gitleaks pre-commit hook, hello-world workflow | André | — | — | **Done** (2026-12-09) |
-| S1 | Threat model and DFD in Threat Dragon | André | — | — | **Done** (2026-12-09) |
-| S2 | **Pipeline hardening**: pin every action to a SHA, least-privilege `permissions:`, write the convention in this file's Rules; replace or delete `hello-world.yml` | André | 1 | — | No `uses:` without a SHA; every workflow has `permissions:` |
-| S3 | **Secrets in CI**: Gitleaks on push and PR (full history on the first run) in `secrets.yml` | André | 1 | — | Run is green on `master`; a test branch with a fake key fails the job |
-| S4 | **SAST**: Semgrep in `sast.yml` (rulesets `p/javascript`, `p/typescript`, `p/nodejs`, `p/owasp-top-ten`), SARIF uploaded | Francisco | 2 | — | Job runs on push and PR; findings visible in the Security tab |
-| S5 | **SCA**: OWASP Dependency-Check in `sca.yml` (HTML + SARIF report, NVD data cached) | Francisco | 2 | — | Report artifact on the run; count of HIGH/CRITICAL noted in STATUS.md |
-| S6 | **Triage of S4 and S5**: table of the main findings (real / false positive / accepted), in `team/findings/sast-sca.md` | Francisco | 2 | S4, S5 | Every HIGH/CRITICAL has a decision |
-| S7 | **Fix one SAST finding in the code**: SQL injection on login (parameterized query), with a test, and show that Semgrep no longer flags it | Francisco | 2 | S4 | PR merged; Semgrep finding closed |
-| S8 | **Container**: pin the image version in `docker-compose.yml` (no `latest`), add CPU/memory limits; Trivy scan of the image and of the repo files (`fs`, `config`) in `container.yml` | Gonçalo | 2 | — | Trivy report on the run; compose has a fixed tag and limits |
-| S9 | **DAST**: OWASP ZAP baseline scan against Juice Shop started in the job (`dast.yml`) | Gonçalo | 2 | S8 | ZAP report artifact; main alerts noted in STATUS.md |
-| S10 | **Fix one header finding**: add a Content-Security-Policy header (XSS threat) and show the ZAP alert change | Gonçalo | 1 | S9 | PR merged; ZAP rerun shows the change |
-| S11 | **Security gates**: turn the gates on (fail on new HIGH/CRITICAL), branch protection on `master` requiring the scan checks | André | 1 | S3–S9 | A PR with a known-bad change is blocked |
-| S12 | **Update the threat model**: set each threat to Mitigated/Open with the control that covers it; export a new DFD PNG | André | 1 | S2–S10 | Every threat has a status and a pointer to its job or fix |
-| S13 | **Documentation**: `team/PIPELINE.md` with the pipeline diagram, what each job does and why; each owner writes the section of their own track | All (André integrates) | 2 | S2–S10 | One section per track, screenshots of green and red runs |
-| S14 | **Final check**: fresh clone, every workflow green, links in docs work | All | 1 | S11–S13 | Checklist in STATUS.md ticked |
+| — | P1.1–1.3, 1.5 | Tools, clone, own repo, `docker-compose.yml` on 127.0.0.1, app running | André | `docker-compose.yml` | **Done** |
+| — | P2.1–2.6, 2.8 | Threat Dragon model, DFD with 3 trust boundaries, 10 threats (STRIDE type, severity, score), mitigations, JSON + PNG export | André | `ThreatDragonModels/` | **Done** |
+| — | P3.1–3.2, 3.4 | `.pre-commit-config.yaml` with Gitleaks v8.28.0, hook installed, test commit | André | `.pre-commit-config.yaml` | **Done** |
+| — | P4 | `hello-world.yml` (hello → report via artifact), green on GitHub | André | `.github/workflows/hello-world.yml` | **Done** |
+| E1-01 | P1.4 | Table of at least 8 top-level folders/files and their role | Francisco | `exercise-1/p1-4-structure.md` | To do |
+| E1-02 | P1.6 | Reflection (3 lines): why bind to localhost | Francisco | `exercise-1/p1-6-localhost.md` | To do |
+| E1-03 | P2.7 | Top 3 threats with Risk = Likelihood × Impact (use the scores already in the model); ask an LLM to rank them; compare both rankings | Gonçalo | `exercise-1/p2-7-ranking.md` | To do |
+| E1-04 | P2.5–2.6 | Threat table for the write-up: component, STRIDE, description, mitigation (from the model JSON) | Gonçalo | `exercise-1/p2-threats.md` | To do |
+| E1-05 | P3.3 | Explain every key (`repos`, `repo`, `rev`, `hooks`, `id`) and why `rev` is pinned | Francisco | `exercise-1/p3-3-keys.md` | To do |
+| E1-06 | P3.5 | Fake-secret test: create `test-secret.txt`, try to commit, **screenshot the blocked commit**, note which rule fired (if nothing fires, change the value and record that), then `git rm --cached` and delete it | Gonçalo | `exercise-1/p3-5-fake-secret.md` + `img/` | To do |
+| E1-07 | P3.6 | Discussion: two ways the hook is bypassed or missed, and the server-side control we add | Francisco | `exercise-1/p3-6-bypass.md` | To do |
+| E1-08 | P4 | Explain the workflow (trigger, two jobs, `needs`, artifact) + **screenshot of the green run** | André | `exercise-1/p4-hello-world.md` + `img/` | To do |
+| E1-09 | P1.5, P2 | Screenshots: Juice Shop at `localhost:3000`, `docker compose ps`, Threat Dragon diagram | André | `exercise-1/img/` | To do |
+| E1-10 | all | Assemble `exercise-1/README.md` from the files above, check every brief item is answered | André | `exercise-1/README.md` | To do |
 
-## Load per person
+**Open question Q1:** what is submitted for Exercise 1 and when (repo link, PDF, Inforestudante)? The brief does not say.
 
-| Person | Tasks | Est. (h) |
+## Exercise 2: Automate security scanning (provisional)
+
+The threat model already names the controls we planned. **Do not start these before the Exercise 2 brief is out**,
+except Francisco's draft PR #1 (Semgrep, Dependency-Check, login SQLi fix), which stays a draft until we check it against the brief.
+When the brief is out, redo the split.
+
+| ID | Task | Owner (provisional) |
 |---|---|---|
-| André | S2, S3, S11, S12, integrate S13 | ~6 (plus S0, S1 already done) |
-| Francisco | S4, S5, S6, S7, own section of S13 | ~9 |
-| Gonçalo | S8, S9, S10, own section of S13 | ~6 |
+| S2 | Pin actions to SHAs, least-privilege `permissions:` | André |
+| S3 | Gitleaks in CI (server-side control for P3.6) | André |
+| S4 | SAST: Semgrep | Francisco (draft PR #1) |
+| S5 | SCA: OWASP Dependency-Check (needs secret `NVD_API_KEY`, added by André) | Francisco (draft PR #1) |
+| S6 | Triage of SAST and SCA findings | Francisco |
+| S7 | Fix the login SQL injection | Francisco (draft PR #1) |
+| S8 | Pin image version, container limits, Trivy | Gonçalo |
+| S9 | DAST: OWASP ZAP baseline | Gonçalo |
+| S10 | CSP header fix | Gonçalo |
+| S11 | Security gates and branch protection | André |
+| S12 | Update threat model statuses | André |
+| S13 | Pipeline documentation | All |
