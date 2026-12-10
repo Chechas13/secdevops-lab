@@ -1308,14 +1308,14 @@
                   "id": "3a135172-da99-5f60-bec1-abf6a863ce79",
                   "title": "HTTP interception",
                   "status": "Mitigated",
-                  "severity": "Low",
+                  "severity": "Medium",
                   "type": "Information disclosure",
-                  "description": "The browser talks to the app over plain HTTP, so on a shared network someone could read passwords and tokens. Risk: likelihood 1 x impact 4 = 4.",
-                  "mitigation": "Already handled in our setup: the port is bound to 127.0.0.1, so the traffic never leaves the laptop. In production it would need HTTPS.",
+                  "description": "The browser talks to the app over plain HTTP, so on a shared network someone could read passwords and tokens. Inherent risk: likelihood 3 x impact 4 = 12. Residual risk in our lab is low, because of the 127.0.0.1 binding.",
+                  "mitigation": "HTTPS in a real deployment. In our lab it is already mitigated: the port is bound to 127.0.0.1, so the traffic never leaves the laptop.",
                   "modelType": "STRIDE",
                   "new": false,
                   "number": 6,
-                  "score": "4"
+                  "score": "12"
                 }
               ],
               "trustBoundaryIds": [
