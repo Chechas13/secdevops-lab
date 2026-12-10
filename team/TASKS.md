@@ -24,13 +24,13 @@
 | — | P2.1–2.6, 2.8 | Threat Dragon model, DFD with 3 trust boundaries, 10 threats (STRIDE type, severity, score), mitigations, JSON + PNG export | André | `ThreatDragonModels/` | **Done** |
 | — | P3.1–3.2, 3.4 | `.pre-commit-config.yaml` with Gitleaks v8.28.0, hook installed, test commit | André | `.pre-commit-config.yaml` | **Done** |
 | — | P4 | `hello-world.yml` (hello → report via artifact), green on GitHub | André | `.github/workflows/hello-world.yml` | **Done** |
-| E1-01 | P1.4 | Table of at least 8 top-level folders/files and their role | Francisco | `exercise-1/p1-4-structure.md` | To do |
-| E1-02 | P1.6 | Reflection (3 lines): why bind to localhost | Francisco | `exercise-1/p1-6-localhost.md` | To do |
+| E1-01 | P1.4 | Table of at least 8 top-level folders/files and their role | Francisco | `exercise-1/p1-4-structure.md` | **Done** |
+| E1-02 | P1.6 | Reflection (3 lines): why bind to localhost | Francisco | `exercise-1/p1-6-localhost.md` | **Done** |
 | E1-03 | P2.7 | Top 3 threats with Risk = Likelihood × Impact (use the scores already in the model); ask an LLM to rank them; compare both rankings | Gonçalo | `exercise-1/p2-7-ranking.md` | To do |
 | E1-04 | P2.5–2.6 | Threat table for the write-up: component, STRIDE, description, mitigation (from the model JSON) | Gonçalo | `exercise-1/p2-threats.md` | To do |
-| E1-05 | P3.3 | Explain every key (`repos`, `repo`, `rev`, `hooks`, `id`) and why `rev` is pinned | Francisco | `exercise-1/p3-3-keys.md` | To do |
+| E1-05 | P3.3 | Explain every key (`repos`, `repo`, `rev`, `hooks`, `id`) and why `rev` is pinned | Francisco | `exercise-1/p3-3-keys.md` | **Done** |
 | E1-06 | P3.5 | Fake-secret test: create `test-secret.txt`, try to commit, **screenshot the blocked commit**, note which rule fired (if nothing fires, change the value and record that), then `git rm --cached` and delete it | Gonçalo | `exercise-1/p3-5-fake-secret.md` + `img/` | To do |
-| E1-07 | P3.6 | Discussion: two ways the hook is bypassed or missed, and the server-side control we add | Francisco | `exercise-1/p3-6-bypass.md` | To do |
+| E1-07 | P3.6 | Discussion: two ways the hook is bypassed or missed, and the server-side control we add | Francisco | `exercise-1/p3-6-bypass.md` | **Done** |
 | E1-08 | P4 | Explain the workflow (trigger, two jobs, `needs`, artifact) + **screenshot of the green run** | André | `exercise-1/p4-hello-world.md` + `img/` | To do |
 | E1-09 | P1.5, P2 | Screenshots: Juice Shop at `localhost:3000`, `docker compose ps`, Threat Dragon diagram | André | `exercise-1/img/` | To do |
 | E1-10 | all | Assemble `exercise-1/README.md` from the files above, check every brief item is answered | André | `exercise-1/README.md` | To do |
