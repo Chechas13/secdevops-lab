@@ -32,8 +32,10 @@ jobs:
       contents: read
       security-events: write # upload SARIF to code scanning
     env:
-      DC_VERSION: 13.0.0
-      DC_SHA256: 44d920d1ec03e948df862a253f0912782a31b9beee8a7c8895b9cb95760176ed
+      # 12.2.2, not 13.0.0: 13.0.0 cannot update the NVD data without an API key
+      # (dependency-check/DependencyCheck#8715, fixed upstream but not released yet).
+      DC_VERSION: 12.2.2
+      DC_SHA256: bf07fefd81af3094c5f6850423b014df44db62ce2dbad0f79079a90df675e44a
       DC_DATA: ${{ github.workspace }}/.dc-data
     steps:
       - name: Checkout
