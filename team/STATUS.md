@@ -15,7 +15,7 @@ our own plan: we have no brief in the repo to check it against.
 | S2 | André | To do | |
 | S3 | André | To do | |
 | S4 | Francisco | In progress | `sast.yml`: Semgrep 1.187.0 (image pinned by digest), SARIF to Security tab + artifact |
-| S5 | Francisco | In progress | `sca.yml`: Dependency-Check 13.0.0 (checksum verified), HTML/SARIF/JSON artifact, NVD cache; optional `NVD_API_KEY` secret |
+| S5 | Francisco | In progress | `sca.yml`: Dependency-Check 12.2.2 (checksum verified; 13.0.0 breaks without an NVD key), HTML/SARIF/JSON artifact, NVD cache; optional `NVD_API_KEY` secret |
 | S6 | Francisco | To do | |
 | S7 | Francisco | In review | `routes/login.ts`: login query uses bound parameters; 5 SQLi API tests now assert 401. Removes the Login Admin/Jim/Bender and Ephemeral Accountant challenges |
 | S8 | Gonçalo | To do | |
