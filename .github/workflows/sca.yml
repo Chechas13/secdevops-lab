@@ -65,12 +65,14 @@ jobs:
 
       - name: Run Dependency-Check
         env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          # Not named NVD_API_KEY on purpose: Dependency-Check reads that env var and treats
+          # an empty value (secret not set) as an invalid key.
+          NVD_KEY_SECRET: ${{ secrets.NVD_API_KEY }}
         run: |
           export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}"
           args=()
-          if [ -n "${NVD_API_KEY}" ]; then
-            args+=(--nvdApiKey "${NVD_API_KEY}")
+          if [ -n "${NVD_KEY_SECRET}" ]; then
+            args+=(--nvdApiKey "${NVD_KEY_SECRET}")
           else
             echo "::warning::NVD_API_KEY secret not set: the NVD update is rate limited and slow."
           fi
