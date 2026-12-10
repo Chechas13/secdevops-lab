@@ -1,0 +1,76 @@
+# S4 SAST: Semgrep static analysis (owner: Francisco).
+# Report-first: findings are uploaded (Security tab + run artifact) but never fail the job.
+# The gate is turned on in S11.
+name: SAST (Semgrep)
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: Semgrep scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to code scanning
+    env:
+      # semgrep/semgrep:1.187.0 (2026-11-24), pinned by digest
+      SEMGREP_IMAGE: semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Semgrep
+        # data/static/codefixes holds the deliberately vulnerable alternatives of the
+        # Juice Shop coding challenges: they are text shown to players, not app code.
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -w /src \
+            "${SEMGREP_IMAGE}" \
+            semgrep scan \
+              --config p/javascript \
+              --config p/typescript \
+              --config p/nodejs \
+              --config p/owasp-top-ten \
+              --exclude data/static/codefixes \
+              --metrics off \
+              --sarif --sarif-output semgrep.sarif \
+              --json-output semgrep.json \
+              --text-output semgrep.txt
+          echo "### Semgrep findings by severity" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.results | group_by(.extra.severity) | map("- \(.[0].extra.severity): \(length)") | .[]' semgrep.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: Upload reports as artifact
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-report
+          path: |
+            semgrep.sarif
+            semgrep.json
+            semgrep.txt
+          retention-days: 30
