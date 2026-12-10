@@ -15,6 +15,10 @@
 - Screenshots go in `exercise-1/img/` with the task ID in the name (`E1-06-gitleaks-blocked.png`).
 - Never commit `threat-dragon/config.env` or a real secret. The fake secret of E1-06 is never committed.
 - Update [STATUS.md](STATUS.md) in the same commit as your work.
+- **The repo is public and shared with the teacher: keep the Actions tab clean.** Do not debug a workflow by pushing again and again here.
+  Test it first locally with [`act`](https://github.com/nektos/act) or on a private copy of the repo, and push only a version that works.
+  If a trial run fails anyway, delete it (`gh run delete <id> -R Chechas13/secdevops-lab`) once the fix is green.
+  A scanner job that *finds* vulnerabilities is not a failure: it reports and stays green until the gates are on (S11).
 
 ## Exercise 1: Plan and Protect
 
