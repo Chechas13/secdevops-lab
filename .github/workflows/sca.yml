@@ -76,6 +76,9 @@ jobs:
           if [ -n "${NVD_KEY_SECRET}" ]; then
             args+=(--nvdApiKey "${NVD_KEY_SECRET}")
           else
+            # Without a key NVD allows ~5 requests per 30 s and answers 429 when the
+            # client is faster, so wait 12 s between requests (full download ~45 min).
+            args+=(--nvdApiDelay 12000)
             echo "::warning::NVD_API_KEY secret not set: the NVD update is rate limited and slow."
           fi
           mkdir -p "${DC_DATA}" reports
