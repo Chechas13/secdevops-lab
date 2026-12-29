@@ -78,7 +78,9 @@ jobs:
           path: "."
           format: "HTML"
           out: "reports"
-          args: "--disableYarnAudit"
+          # test/files/*.zip are exploit samples of Juice Shop's own tests, not dependencies.
+          # Dependency-Check cannot open them and exits with an error (assignment 2, section 3.4).
+          args: "--disableYarnAudit --exclude **/test/files/*.zip"
       - name: Upload SCA report
         if: always()
         uses: actions/upload-artifact@v4
