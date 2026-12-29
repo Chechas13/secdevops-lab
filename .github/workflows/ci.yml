@@ -55,11 +55,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Run Semgrep SAST scan
+      - name: Run Semgrep SAST scan (security gate)
         run: |
           pip install semgrep
-          semgrep scan --config auto --sarif \
-            --output semgrep.sarif || true
+          semgrep scan --config auto --severity ERROR \
+            --error --sarif --output semgrep.sarif
       - name: Upload SARIF to Security tab
         if: always()
         uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
@@ -88,3 +88,18 @@ jobs:
           name: sca-report
           path: reports/dependency-check-report.html
           if-no-files-found: warn
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      # On push Gitleaks reads only the pushed commits; started by hand it reads the whole history.
+      - name: Run Gitleaks (security gate)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
